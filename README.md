@@ -25,30 +25,30 @@ Maintained. Version **1.0.0** (`package.json`).
 
 ## Local development
 
-Requires [mise](https://mise.jdx.dev/) (see [`.tool-versions`](./.tool-versions)) and [pnpm](https://pnpm.io/) (see `packageManager` in `package.json`).
+Requires [mise](https://mise.jdx.dev/) (see [`.tool-versions`](./.tool-versions)) and [aube](https://aube.jdx.dev/) (see `packageManager` in `package.json` and [ADR 0001](docs/adr/0001-aube-paranoid-package-manager.md)).
 
 ```bash
 mise install
-pnpm install
-pnpm exec playwright install chromium   # once, for screenshots only
-pnpm dev
+aube install
+aube exec playwright install chromium   # once, for screenshots only
+aube run dev
 ```
 
-| Script                                         | Purpose                                                                                                 |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                                     | Local development server                                                                                |
-| `pnpm build`                                   | Production build to `dist/` and stamp `sitemap.xml`                                                     |
-| `pnpm preview`                                 | Preview the production build                                                                            |
-| `pnpm test:run`                                | Unit tests (Vitest)                                                                                     |
-| `pnpm lint` / `pnpm typecheck` / `pnpm format` | Quality tools                                                                                           |
-| `pnpm precommit`                               | Format check, lint, typecheck, build, tests                                                             |
-| `pnpm screenshots`                             | Regenerate [`src/public/nominmaxable-social-preview.png`](./src/public/nominmaxable-social-preview.png) |
+| Script                                                     | Purpose                                                                                                 |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `aube run dev`                                             | Local development server                                                                                |
+| `aube run build`                                           | Production build to `dist/` and stamp `sitemap.xml`                                                     |
+| `aube run preview`                                         | Preview the production build                                                                            |
+| `aube run test:run`                                        | Unit tests (Vitest)                                                                                     |
+| `aube run lint` / `aube run typecheck` / `aube run format` | Quality tools                                                                                           |
+| `aube run precommit`                                       | Format check, lint, typecheck, build, tests                                                             |
+| `aube run screenshots`                                     | Regenerate [`src/public/nominmaxable-social-preview.png`](./src/public/nominmaxable-social-preview.png) |
 
-Husky runs `mise exec -- pnpm run precommit` on commit when mise is available. Set `HUSKY=0` in CI.
+Husky runs `aube run precommit` on commit (through mise when available). Set `HUSKY=0` in CI.
 
 **Data:** the fetch URL lives in [`src/constants.ts`](./src/constants.ts). The payload is stored in `localStorage` under `parkrun.nominmaxable.events` as `{ v, fetchedAt, body }` for seven days. Quota failures still show freshly downloaded data with a status note; failed refresh with an older cache shows a stale warning; load/parse failures may include a **Details** line. Isolation analysis reads GeoJSON `Point` coordinates (`[longitude, latitude]`); events without valid coordinates are omitted.
 
-**SEO:** [`src/index.html`](./src/index.html) carries canonical, Open Graph, Twitter Card, and JSON-LD tags. The social image is 1200×630 at `src/public/nominmaxable-social-preview.png` (refreshed via `pnpm screenshots`).
+**SEO:** [`src/index.html`](./src/index.html) carries canonical, Open Graph, Twitter Card, and JSON-LD tags. The social image is 1200×630 at `src/public/nominmaxable-social-preview.png` (refreshed via `aube run screenshots`).
 
 ## Contributing
 
@@ -56,7 +56,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/). Keep changes s
 
 ## Releasing
 
-[CI/CD](.github/workflows/ci-cd.yml) runs on every push, every pull request, and on a schedule (**06:00 UTC Tuesdays**), plus `workflow_dispatch`. It installs with mise, runs `pnpm install --frozen-lockfile` (`HUSKY=0`), then `pnpm run precommit`.
+[CI/CD](.github/workflows/ci-cd.yml) runs on every push, every pull request, and on a schedule (**06:00 UTC Tuesdays**), plus `workflow_dispatch`. It installs tools with mise, installs from the frozen lockfile (`./script/ci-install`, `HUSKY=0`), audits dependencies (`./script/audit`), then runs `aube run precommit`. `mise run cibuild` runs the same sequence locally.
 
 On **push** to `main` and on the scheduled run, `dist/` deploys to **GitHub Pages** (`base: '/nominmaxable/'`). The build rewrites `sitemap.xml` `<lastmod>` to the build date. The primary site is [johnsy.com/nominmaxable](https://www.johnsy.com/nominmaxable/); GitHub Pages is optional if you only publish there.
 

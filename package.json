@@ -14,7 +14,7 @@
     "format": "prettier --write \"src/**/*.{ts,html,css}\" \"scripts/**/*.mjs\"",
     "format:check": "prettier --check \"src/**/*.{ts,html,css}\" \"scripts/**/*.mjs\"",
     "typecheck": "tsc --noEmit",
-    "precommit": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run build && pnpm run test:run",
+    "precommit": "aube run format:check && aube run lint && aube run typecheck && aube run build && aube run test:run",
     "screenshots": "node scripts/capture-social-preview.mjs",
     "prepare": "husky"
   },
@@ -37,5 +37,5 @@
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@10.33.0"
+  "packageManager": "aube@2.11.3"
 }

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Install dependencies from the frozen lockfile"
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+# Husky hooks are for local commits only.
+export HUSKY=0
+
+aube ci

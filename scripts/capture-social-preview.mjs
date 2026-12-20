@@ -30,21 +30,21 @@ function getFreePort() {
 
 function runBuild() {
   return new Promise((resolve, reject) => {
-    const p = spawn("pnpm", ["run", "build"], {
+    const p = spawn("aube", ["run", "build"], {
       cwd: root,
       stdio: "inherit",
     });
     p.on("error", reject);
     p.on("exit", (code) => {
       if (code === 0) resolve();
-      else reject(new Error(`pnpm run build exited with code ${code}`));
+      else reject(new Error(`aube run build exited with code ${code}`));
     });
   });
 }
 
 function startPreview(port) {
   return spawn(
-    "pnpm",
+    "aube",
     ["exec", "vite", "preview", "--host", "127.0.0.1", "--port", String(port), "--strictPort"],
     {
       cwd: root,
@@ -74,7 +74,7 @@ async function captureViewportPng(url, pathToPng) {
   try {
     browser = await chromium.launch({ headless: true });
   } catch (err) {
-    console.error("Could not launch Chromium. Run: pnpm exec playwright install chromium");
+    console.error("Could not launch Chromium. Run: aube exec playwright install chromium");
     throw err;
   }
   try {
