@@ -31,13 +31,22 @@ jobs:
           cache: true
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Cache aube store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.local/share/aube/store
+          key: ${{ runner.os }}-aube-${{ hashFiles('aube-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-aube-
+
       - name: Install dependencies
-        env:
-          HUSKY: "0"
-        run: pnpm install --frozen-lockfile
+        run: ./script/ci-install
+
+      - name: Audit dependencies
+        run: ./script/audit
 
       - name: Quality gate
-        run: pnpm run precommit
+        run: aube run precommit
 
       - name: Upload dist artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -45,6 +54,16 @@ jobs:
           name: dist
           path: dist
           retention-days: 7
+
+  # Branch ruleset requires renovate-verify. aube-lock publishes it on renovate/**
+  # pushes; this job covers every other pull request so merges are not blocked.
+  renovate-verify:
+    needs: ci
+    if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'renovate/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Non-Renovate merge gate
+        run: echo "CI job green; renovate-verify satisfied for non-Renovate PRs."
 
   deploy:
     if: github.event_name == 'schedule' || (github.ref == 'refs/heads/main' && github.event_name == 'push')
