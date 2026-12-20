@@ -60,7 +60,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/). Keep changes s
 
 On **push** to `main` and on the scheduled run, `dist/` deploys to **GitHub Pages** (`base: '/nominmaxable/'`). The build rewrites `sitemap.xml` `<lastmod>` to the build date. The primary site is [johnsy.com/nominmaxable](https://www.johnsy.com/nominmaxable/); GitHub Pages is optional if you only publish there.
 
-[Dependabot](.github/dependabot.yml) opens weekly (Monday) grouped minor/patch PRs for npm and GitHub Actions (`deps` / `deps-dev` / `ci` prefixes). Majors stay ungrouped. [Auto-merge](.github/workflows/dependabot-auto-merge.yml) merges Dependabot PRs after checks pass.
+Dependencies are updated by [Renovate](https://docs.renovatebot.com/) using the shared [johnsyweb/renovate-config](https://github.com/johnsyweb/renovate-config) preset, with access and the `require-ci-clean-build` branch ruleset managed in [johnsyweb/github-infra](https://github.com/johnsyweb/github-infra). The ruleset requires `renovate-verify` and `ci`. The `aube-lock` workflow regenerates `aube-lock.yaml` and runs `./script/cibuild` on Renovate branches; for other pull requests the `renovate-verify` job in `ci-cd.yml` passes once `ci` succeeds (see [ADR 0002](docs/adr/0002-renovate-for-dependency-updates.md)). Run `mise run update-deps` to bump within the ranges in `package.json` locally.
 
 ## Licence
 
