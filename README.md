@@ -65,3 +65,7 @@ Dependencies are updated by [Renovate](https://docs.renovatebot.com/) using the 
 ## Licence
 
 [MIT](./LICENSE).
+
+## Dependency audit
+
+Dependencies are audited on every pull request and push to `main`, and weekly by the [`aube-audit`](.github/workflows/aube-audit.yml) workflow.
